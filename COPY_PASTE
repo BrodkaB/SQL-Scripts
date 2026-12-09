@@ -1,3 +1,37 @@
-“Attached is my first analysis of the SQL Server.  I would like to add another tool to the monitoring called SQL Log Scout from Microsoft,https://github.com/microsoft/sql_logscout.  It would need to be run on the actual SQL Server.  This tool would let me expand my analysis to include what is going on internally with SQL Server.  I am concerned about the tempDB obervations, but I need this tool to give me more information. “
- 
-Let me know if this is doable.
+Hi,
+
+I've reviewed Microsoft's SQL LogScout tool and its capabilities.
+
+SQL LogScout is an open-source diagnostic utility developed and maintained by Microsoft's SQL Server CSS team. It runs locally on the SQL Server host and collects diagnostic information from both SQL Server and the underlying Windows operating system.
+
+Depending on the selected scenario, it can collect:
+
+- SQL Server configuration, database and file information.
+- Performance data, including CPU usage, wait statistics, blocking and high-CPU queries.
+- Extended Events traces, including deadlocks, query execution events, errors, timeouts and transaction log growth.
+- TempDB contention information from SQL Server DMVs and system views.
+- Memory-related diagnostic information.
+- Disk I/O and storage performance information.
+- Query Store information, if enabled.
+- SQL Server Error Logs, SQL Agent Logs and Windows Event Logs.
+- Always On Availability Group and Windows Failover Cluster diagnostic information.
+
+The tool offers several collection scenarios. The most relevant ones for our current investigation are:
+
+- **GeneralPerf** – collects performance statistics, DMV snapshots, wait statistics, blocking information, TempDB diagnostics and Extended Events.
+- **DetailedPerf** – provides everything included in GeneralPerf, with additional statement-level events and actual XML execution plans for completed queries.
+- **LightPerf** – provides performance monitoring without Extended Events, making it more suitable for longer collections or heavily loaded systems.
+
+My initial assessment is that SQL LogScout could be a useful addition to our existing monitoring and diagnostic capabilities, particularly for investigating the reported TempDB concerns and identifying potential query-related performance issues.
+
+It is not a permanent monitoring solution but rather a diagnostic data collector that runs for a defined period and produces files for subsequent analysis.
+
+One important consideration is that it requires Local Administrator permissions on the Windows server to collect most system-level information, as well as `VIEW SERVER STATE` and `ALTER ANY EVENT SESSION` permissions on SQL Server. DetailedPerf can also generate a significant amount of diagnostic data and introduce additional workload.
+
+I believe it is worth considering for our investigation. We could start with a controlled GeneralPerf collection and evaluate whether the collected information provides additional insight into the TempDB observations.
+
+Official documentation:
+https://github.com/microsoft/SQL_LogScout
+
+Best regards,
+Bartek
