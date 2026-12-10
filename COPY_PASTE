@@ -1,46 +1,17 @@
-Hi,
+Run SQL Log Scout on JLDB-PROD-06.
 
-I've reviewed Microsoft's SQL LogScout and its documentation.
+It needs to be run under an Administrator account, and the power shell or command prompt has to be elevated privileges as well as using a windows login that has access to the SQL Server database.
 
-**What does it do?**
+C:\InstallFiles\LogScout\
 
-SQL LogScout is a Microsoft diagnostic data collection tool that runs directly on the SQL Server host. It collects information from both SQL Server and the underlying Windows operating system to help investigate performance and stability issues.
+If you run the command file and select run in GUI only select LightDiagnostics.
 
-Depending on the selected scenario, it can collect:
+The Log path is R:\LogScout\
 
-- SQL Server configuration, database and file information.
-- DMV snapshots, wait statistics, blocking and high-CPU queries.
-- Extended Events, including SQL statement execution events, deadlocks, errors, timeouts and login/logout activity.
-- TempDB contention information.
-- Query Store data, if enabled.
-- Actual XML execution plans for completed queries (DetailedPerf scenario).
-- Memory and disk I/O performance information.
-- SQL Server Error Logs, SQL Agent Logs and Windows Event Logs.
-- Windows system configuration, running processes, installed updates and drivers.
-- Always On and Windows Failover Cluster configuration and diagnostic logs.
+If you want to run the power shell then:
 
-**Security and operational considerations**
+\SQL_LogScout.ps1 -Scenario "LightPerf" -AdditionalOptionsEnabled "NoClusterLogs" -ServerName "JLDB-PROD-06" -CustomOutputPath "R:\LogScout\" -DeleteExistingOrCreateNew "NewCustomFolder"
 
-My main concerns are related to the scope of information collected and the privileges required to run the tool:
+ 
 
-1. **Sensitive information exposure:** Depending on the selected scenario, the collected files may contain SQL statements, execution plans, database and object names, login information, infrastructure configuration and other potentially sensitive operational details. These files would need to be treated as confidential production data.
-
-2. **Required privileges:** SQL LogScout requires Local Administrator permissions on the Windows server to collect most system-level information, as well as `VIEW SERVER STATE` and `ALTER ANY EVENT SESSION` permissions on SQL Server. This is a considerably broader access scope than a typical application developer would require.
-
-3. **Production performance impact:** The tool creates Extended Events sessions and periodically queries SQL Server DMVs. Depending on the selected scenario and collection duration, this can introduce additional CPU, memory and disk I/O overhead. DetailedPerf is particularly intrusive compared to lighter collection scenarios.
-
-4. **Control over data collection:** The tool supports multiple diagnostic scenarios, automated execution and continuous collection. Granting the developer the ability to run it independently would mean giving them considerable control over what is collected, when and for how long.
-
-**My assessment**
-
-I believe SQL LogScout could provide useful additional information, particularly regarding the reported TempDB concerns. However, considering the criticality of this production environment, I would not recommend granting the application developer direct access to run this tool on our production servers.
-
-I would suggest keeping execution under DBA control. We can select the appropriate diagnostic scenario, run the collection during an agreed timeframe, review the output and then share the relevant diagnostic files with the development team.
-
-This would provide the additional information they need without unnecessarily expanding their access to our production infrastructure.
-
-Reference:
-https://github.com/microsoft/SQL_LogScout
-
-Best regards,
-Bartek
+This will run thought the day, start at 6 AM.  We will shut it off at 6 PM EST.
