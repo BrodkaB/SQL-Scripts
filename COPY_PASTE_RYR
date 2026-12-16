@@ -1,11 +1,14 @@
-$end = (Get-Date).AddMinutes(3)
+USE SSISDB;
+GO
 
-while ((Get-Date) -lt $end) {
-    $p = Get-CimInstance Win32_Process -Filter "Name = 'ISServerExec.exe'"
-
-    if ($p) {
-        $p | Select-Object ProcessId, ExecutablePath, CommandLine | Format-List
-    }
-
-    Start-Sleep -Milliseconds 200
-}
+SELECT
+    execution_id,
+    package_name,
+    status,
+    start_time,
+    process_id,
+    machine_name,
+    use32bitruntime
+FROM catalog.executions
+WHERE status IN (1, 2, 5)
+ORDER BY created_time DESC;
