@@ -1,9 +1,10 @@
+---checking if full text is installed
 SELECT
     SERVERPROPERTY('ServerName') AS ServerName,
     SERVERPROPERTY('ProductVersion') AS ProductVersion,
     SERVERPROPERTY('IsFullTextInstalled') AS IsFullTextInstalled;
 
-
+---checking number of catalogs, usage and if indexes are using full text 
 SELECT
     DB_NAME() AS DatabaseName,
     fc.name AS CatalogName,
@@ -24,7 +25,7 @@ LEFT JOIN sys.fulltext_indexes fi
     ON fc.fulltext_catalog_id = fi.fulltext_catalog_id
 ORDER BY fc.name, SchemaName, TableName;
 
-
+---check if indexing is not running
 SELECT
     DB_NAME(database_id) AS DatabaseName,
     OBJECT_SCHEMA_NAME(table_id, database_id) AS SchemaName,
@@ -36,7 +37,7 @@ SELECT
         AS PopulationStart
 FROM sys.dm_fts_index_population;
 
-
+---check sizes of full text indexes
 SELECT
     DB_NAME() AS DatabaseName,
     OBJECT_NAME(table_id) AS TableName,
