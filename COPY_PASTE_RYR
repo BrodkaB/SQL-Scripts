@@ -1,14 +1,10 @@
-USE SSISDB;
+USE msdb;
 GO
 
 SELECT
-    execution_id,
-    package_name,
-    status,
-    start_time,
-    process_id,
-    machine_name,
-    use32bitruntime
-FROM catalog.executions
-WHERE status IN (1, 2, 5)
-ORDER BY created_time DESC;
+    COUNT(*) AS TotalSSISSteps,
+    SUM(CASE WHEN command LIKE '%130%' THEN 1 ELSE 0 END) AS ReferencesTo130,
+    SUM(CASE WHEN command LIKE '%140%' THEN 1 ELSE 0 END) AS ReferencesTo140,
+    SUM(CASE WHEN command LIKE '%/ISSERVER%' THEN 1 ELSE 0 END) AS CatalogExecutions
+FROM dbo.sysjobsteps
+WHERE subsystem = 'SSIS';
