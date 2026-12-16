@@ -1,3 +1,11 @@
-Get-CimInstance Win32_Process |
-    Where-Object { $_.Name -eq 'ISServerExec.exe' } |
-    Select-Object ProcessId, ExecutablePath
+$end = (Get-Date).AddMinutes(3)
+
+while ((Get-Date) -lt $end) {
+    $p = Get-CimInstance Win32_Process -Filter "Name = 'ISServerExec.exe'"
+
+    if ($p) {
+        $p | Select-Object ProcessId, ExecutablePath, CommandLine | Format-List
+    }
+
+    Start-Sleep -Milliseconds 200
+}
