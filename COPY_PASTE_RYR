@@ -1,45 +1,48 @@
-Write-Host "`n=== SSIS 2016 (130) ===" -ForegroundColor Cyan
+USE SSISDB;
+GO
 
-Get-ItemProperty `
-    "HKLM:\SOFTWARE\Microsoft\Microsoft SQL Server\130\SSIS" `
-    -ErrorAction SilentlyContinue |
-    Format-List *
-
-Write-Host "`n=== SSIS 2017 (140) ===" -ForegroundColor Cyan
-
-Get-ItemProperty `
-    "HKLM:\SOFTWARE\Microsoft\Microsoft SQL Server\140\SSIS" `
-    -ErrorAction SilentlyContinue |
-    Format-List *
+SELECT
+    PROPERTY_NAME,
+    PROPERTY_VALUE
+FROM catalog.catalog_properties
+WHERE PROPERTY_NAME IN (
+    'SCHEMA_VERSION',
+    'SCHEMA_BUILD'
+);
 
 
-$paths = @(
-    "C:\Program Files\Microsoft SQL Server\130\DTS\Binn\ISServerExec.exe",
-    "C:\Program Files\Microsoft SQL Server\140\DTS\Binn\ISServerExec.exe",
-    "C:\Program Files\Microsoft SQL Server\130\DTS\Binn\dtexec.exe",
-    "C:\Program Files\Microsoft SQL Server\140\DTS\Binn\dtexec.exe"
-)
+USE msdb;
+GO
 
-foreach ($path in $paths) {
+SELECT
+    COUNT(*) AS TotalSSISSteps,
 
-    Write-Host "`n$path" -ForegroundColor Cyan
+    SUM(CASE
+        WHEN command LIKE '%/ISSERVER%'
+        THEN 1 ELSE 0
+    END) AS CatalogExecutions,
 
-    if (Test-Path $path) {
+    SUM(CASE
+        WHEN command LIKE '%\130\%'
+        THEN 1 ELSE 0
+    END) AS ReferencesToSQL2016,
 
-        (Get-Item $path).VersionInfo |
-            Select-Object FileVersion, ProductVersion
+    SUM(CASE
+        WHEN command LIKE '%\140\%'
+        THEN 1 ELSE 0
+    END) AS ReferencesToSQL2017,
 
-    }
-    else {
-        Write-Host "NOT FOUND" -ForegroundColor Yellow
-    }
-}
+    SUM(CASE
+        WHEN command LIKE '%/SQL%'
+        THEN 1 ELSE 0
+    END) AS MSDBPackageExecutions
+
+FROM dbo.sysjobsteps
+WHERE subsystem = 'SSIS';
 
 
-Get-Service |
+Get-CimInstance Win32_Process |
     Where-Object {
-        $_.Name -match "MsDtsServer"
+        $_.Name -eq 'ISServerExec.exe'
     } |
-    Format-Table Name, DisplayName, Status, StartType
-
-
+    Select-Object ProcessId, ExecutablePath, CommandLine
