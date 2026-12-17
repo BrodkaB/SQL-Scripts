@@ -1,10 +1,37 @@
-USE msdb;
-GO
+<?xml version="1.0" encoding="utf-8"?>
+<configuration>
 
-SELECT
-    COUNT(*) AS TotalSSISSteps,
-    SUM(CASE WHEN command LIKE '%130%' THEN 1 ELSE 0 END) AS ReferencesTo130,
-    SUM(CASE WHEN command LIKE '%140%' THEN 1 ELSE 0 END) AS ReferencesTo140,
-    SUM(CASE WHEN command LIKE '%/ISSERVER%' THEN 1 ELSE 0 END) AS CatalogExecutions
-FROM dbo.sysjobsteps
-WHERE subsystem = 'SSIS';
+  <kestrel>
+    <endpoints>
+      <http>
+        <url>http://*:8080</url>
+      </http>
+      <!-- Edit and uncomment the following xml to enable HTTPS.
+      Choose one of the available <certificate> elements depending on your certificate format.
+
+      <https>
+        <url>https://*:443</url>
+
+        <certificate>
+          <path>/path/to/certificate.pfx</path>
+          <password>[PFX cert password]</password>
+        </certificate>
+
+        <certificate>
+          <path>/path/to/certificate.crt</path>
+          <keypath>/path/to/keypath.key</keypath>
+          <password>[PEM cert password]</password>
+        </certificate>
+
+        <certificate>
+          <subject>[certificate subject CN]</subject>
+          <store>[certificate store]</store>
+          <location>LocalMachine</location>
+          <allowInvalid>false</allowInvalid>
+        </certificate>
+      </https>
+
+      -->
+    </endpoints>
+  </kestrel>
+</configuration>
