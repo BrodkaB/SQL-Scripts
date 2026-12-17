@@ -1,8 +1,14 @@
+appsettings
+
 {
 
     // Any configuration content defined in this file will override the default configuration specified in
     // %Program Files%\Red Gate\Redgate Monitor\Web\appsettings.json for Windows
     // /opt/redgate/redgatemonitor/web for Linux.
+
+	"httpsSettings":{
+		"isHttpsEnabled": true
+	},
 
     "customHeaders": {
         // For production installations that use HTTPS, the max-age value here should be progressively
@@ -20,3 +26,30 @@
     // always allowed.
     // "AllowedHosts": "monitor.example.com;monitor",
 }
+
+
+kestrel
+
+<?xml version="1.0" encoding="utf-8"?>
+<configuration>
+
+  <kestrel>
+    <endpoints>
+      <http>
+        <url>http://*:8080</url>
+      </http>
+
+      <https>
+        <url>https://*:443</url>
+
+        <certificate>
+          <subject>sqlmonitor.cho.corp.ryanair.com</subject>
+          <store>[certificate store]</store>
+          <location>LocalMachine</location>
+          <allowInvalid>false</allowInvalid>
+        </certificate>
+      </https>
+
+    </endpoints>
+  </kestrel>
+</configuration>
