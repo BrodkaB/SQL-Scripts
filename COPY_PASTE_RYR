@@ -1,37 +1,22 @@
-<?xml version="1.0" encoding="utf-8"?>
-<configuration>
+{
 
-  <kestrel>
-    <endpoints>
-      <http>
-        <url>http://*:8080</url>
-      </http>
-      <!-- Edit and uncomment the following xml to enable HTTPS.
-      Choose one of the available <certificate> elements depending on your certificate format.
+    // Any configuration content defined in this file will override the default configuration specified in
+    // %Program Files%\Red Gate\Redgate Monitor\Web\appsettings.json for Windows
+    // /opt/redgate/redgatemonitor/web for Linux.
 
-      <https>
-        <url>https://*:443</url>
+    "customHeaders": {
+        // For production installations that use HTTPS, the max-age value here should be progressively
+        // increased from 300 (5 minutes) to 63072000 (2 years). See https://HSTSpreload.org/ for more guidance.
+        "Strict-Transport-Security": "max-age=300"
+    },
+    "DeploymentSettings": {
+    // If needing to set up shared data protection key storage for load balanced or failover website installations
+    // set this to a shared directory which all those websites have access to.
+        "dataProtectionKeyLocation": ""
+    },
 
-        <certificate>
-          <path>/path/to/certificate.pfx</path>
-          <password>[PFX cert password]</password>
-        </certificate>
-
-        <certificate>
-          <path>/path/to/certificate.crt</path>
-          <keypath>/path/to/keypath.key</keypath>
-          <password>[PEM cert password]</password>
-        </certificate>
-
-        <certificate>
-          <subject>[certificate subject CN]</subject>
-          <store>[certificate store]</store>
-          <location>LocalMachine</location>
-          <allowInvalid>false</allowInvalid>
-        </certificate>
-      </https>
-
-      -->
-    </endpoints>
-  </kestrel>
-</configuration>
+    // To reject requests for other host names, list every name and IP address that the website is reached by,
+    // including the names that proxies and health checks send. Requests that the website sends to itself are
+    // always allowed.
+    // "AllowedHosts": "monitor.example.com;monitor",
+}
