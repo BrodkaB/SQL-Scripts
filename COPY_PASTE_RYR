@@ -1,22 +1,28 @@
-SELECT
-    @@SERVERNAME AS ServerName,
-    @@VERSION AS FullVersion,
-    SERVERPROPERTY('ProductVersion') AS ProductVersion,
-    SERVERPROPERTY('ProductMajorVersion') AS ProductMajorVersion,
-    SERVERPROPERTY('InstanceName') AS InstanceName,
-    SERVERPROPERTY('InstanceID') AS InstanceID,
-    SERVERPROPERTY('ErrorLogFileName') AS ErrorLogFile;
+$path = "HKLM:\SOFTWARE\Microsoft\Microsoft SQL Server\MSSQL14.MSSQLSERVER\SQLServerAgent"
 
+if (Test-Path $path) {
+    Get-ChildItem $path -Recurse |
+        Select-Object Name
 
-    Get-ItemProperty `
-'HKLM:\SOFTWARE\Microsoft\Microsoft SQL Server\Instance Names\SQL' |
-Format-List *
+    Get-ItemProperty $path | Format-List *
+}
+else {
+    Write-Host "SQLServerAgent registry key NOT FOUND" -ForegroundColor Red
+}
 
 
 
-MSSQLSERVER  : MSSQL14.MSSQLSERVER
-PSPath       : Microsoft.PowerShell.Core\Registry::HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Microsoft SQL Server\Instance Names\SQL
-PSParentPath : Microsoft.PowerShell.Core\Registry::HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Microsoft SQL Server\Instance Names
-PSChildName  : SQL
-PSDrive      : HKLM
-PSProvider   : Microsoft.PowerShell.Core\Registry
+$path = "HKLM:\SOFTWARE\Microsoft\Microsoft SQL Server\MSSQL14.MSSQLSERVER\SQLServerAgent\Subsystems"
+
+if (Test-Path $path) {
+    Get-ChildItem $path -Recurse |
+        Select-Object Name
+
+    Get-ChildItem $path -Recurse |
+        ForEach-Object {
+            Get-ItemProperty $_.PSPath
+        } | Format-List *
+}
+else {
+    Write-Host "Subsystems registry key NOT FOUND" -ForegroundColor Red
+}
