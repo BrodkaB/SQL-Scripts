@@ -1,101 +1,26 @@
-PS C:\Users\brodkabj> $path = "HKLM:\SOFTWARE\Microsoft\Microsoft SQL Server\MSSQL14.MSSQLSERVER\SQLServerAgent"
+USE msdb;
+GO
 
-if (Test-Path $path) {
-    Get-ChildItem $path -Recurse |
-        Select-Object Name
-
-    Get-ItemProperty $path | Format-List *
-}
-else {
-    Write-Host "SQLServerAgent registry key NOT FOUND" -ForegroundColor Red
-}
-
-
-ErrorLogFile                        : C:\Program Files\Microsoft SQL Server\MSSQL13.MSSQLSERVER\MSSQL\Log\SQLAGENT.OUT
-WorkingDirectory                    : C:\Program Files\Microsoft SQL Server\MSSQL13.MSSQLSERVER\MSSQL\JOBS
-RestartServer                       : 1
-ErrorLoggingLevel                   : 3
-JobHistoryMaxRows                   : 4294967295
-JobHistoryMaxRowsPerJob             : 0
-NonAlertableErrors                  : 1204,4002
-MSXServerName                       : 
-SysAdminOnly                        : 1
-ServerHost                          : 
-DownloadedMaxRows                   : 100
-AlertFailSafeEmailAddress           : 
-AlertFailSafeNetSendAddress         : 
-AlertFailSafeOperator               : 
-AlertFailSafePagerAddress           : 
-AlertForwardAlways                  : 0
-AlertForwardingServer               : 
-AlertForwardingSeverity             : 131
-AlertNotificationMethod             : 0
-AlertPagerCCTemplate                : 
-AlertPagerSendSubjectOnly           : 0
-AlertReplaceRuntimeTokens           : 0
-AllowDownloadedJobsToMatchProxyName : 0
-AssertPopupMask                     : 3
-AutoRegistryRefresh                 : 1
-CoreEngineMask                      : 32
-DatabaseMailProfile                 : 
-ErrorMonitor                        : 
-EventLogPeekInterval                : 20
-EventWMILimit                       : 5
-EventWMIPeekInterval                : 30
-EventlogSweeping                    : 0
-IdleCPUDuration                     : 600
-IdleCPUPercent                      : 10
-JobShutdownTimeout                  : 15
-JobStartDelay                       : 0
-LogTSQLStepErrors                   : 0
-LoginTimeout                        : 30
-MSXDownloadBatchSize                : 50
-MSXPollInterval                     : 60
-MaxCachedOperations                 : 0
-MonitorAutoStart                    : 0
-MsxEncryptChannelOptions            : 2
-OemErrorLog                         : 0
-PerformanceSamplingInterval         : 20
-PersistentJMConnection              : 0
-PingConnection                      : 1
-RecoveredDatabasesForAgentStartup   : {msdb}
-RegularMSXConnections               : 0
-RestartSQLServer                    : 1
-ShowFailedMSXJobSQL                 : 0
-ShutdownLoginTimeout                : 5
-SkipScheduleCheck                   : 0
-SkipVersionCheck                    : 0
-TSQLRowBatchSize                    : 50
-TSQLWaitTime                        : 10
-TraceCritSecs                       : 0
-TraceMemory                         : 0
-UseDatabaseMail                     : 0
-UseUserLocale                       : 0
-PSPath                              : Microsoft.PowerShell.Core\Registry::HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Microsoft SQL Server\MSSQL14.MSSQLSERVER\SQLServerAgent
-PSParentPath                        : Microsoft.PowerShell.Core\Registry::HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Microsoft SQL Server\MSSQL14.MSSQLSERVER
-PSChildName                         : SQLServerAgent
-PSDrive                             : HKLM
-PSProvider                          : Microsoft.PowerShell.Core\Registry
+SELECT
+    subsystem_id,
+    subsystem,
+    subsystem_dll,
+    agent_exe
+FROM dbo.syssubsystems
+ORDER BY subsystem_id;
 
 
+USE msdb;
+GO
+
+EXEC sp_helptext 'dbo.sp_verify_subsystems';
 
 
-
-PS C:\Users\brodkabj> 
-$path = "HKLM:\SOFTWARE\Microsoft\Microsoft SQL Server\MSSQL14.MSSQLSERVER\SQLServerAgent\Subsystems"
-
-if (Test-Path $path) {
-    Get-ChildItem $path -Recurse |
-        Select-Object Name
-
-    Get-ChildItem $path -Recurse |
-        ForEach-Object {
-            Get-ItemProperty $_.PSPath
-        } | Format-List *
-}
-else {
-    Write-Host "Subsystems registry key NOT FOUND" -ForegroundColor Red
-}
-Subsystems registry key NOT FOUND
-
-PS C:\Users\brodkabj> 
+SELECT
+    registry_key,
+    value_name,
+    value_data
+FROM sys.dm_server_registry
+WHERE registry_key LIKE '%MSSQL14.MSSQLSERVER%'
+   OR registry_key LIKE '%SQLServerAgent%'
+ORDER BY registry_key, value_name;
