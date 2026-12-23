@@ -1,53 +1,64 @@
-$paths = @(
-    "HKLM:\SOFTWARE\Microsoft\Microsoft SQL Server\130",
-    "HKLM:\SOFTWARE\Microsoft\Microsoft SQL Server\140"
-)
+SELECT
+    @@SERVERNAME AS ServerName,
+    SERVERPROPERTY('ProductVersion') AS ProductVersion,
+    SERVERPROPERTY('ProductMajorVersion') AS MajorVersion,
+    SERVERPROPERTY('ProductUpdateLevel') AS UpdateLevel,
+    SERVERPROPERTY('ProductUpdateReference') AS KB,
+    SERVERPROPERTY('Edition') AS Edition,
+    SERVERPROPERTY('InstanceName') AS InstanceName;
 
-foreach ($path in $paths) {
-    Write-Host "`n--- $path ---" -ForegroundColor Cyan
+SELECT
+    servicename,
+    status_desc,
+    startup_type_desc,
+    filename
+FROM sys.dm_server_services;
 
-    if (Test-Path $path) {
-        Get-ItemProperty $path |
-            Select-Object VerSpecificRootDir
-    }
-    else {
-        Write-Host "KEY NOT FOUND" -ForegroundColor Red
-    }
-}
+SELECT
+    name,
+    company,
+    file_version,
+    product_version,
+    filename
+FROM sys.dm_os_loaded_modules
+WHERE filename LIKE '%\130\%'
+   OR filename LIKE '%\140\%'
+   OR filename LIKE '%MSSQL13%'
+   OR filename LIKE '%MSSQL14%'
+ORDER BY filename;
 
 
---- HKLM:\SOFTWARE\Microsoft\Microsoft SQL Server\130 ---
+USE msdb;
+GO
 
-
---- HKLM:\SOFTWARE\Microsoft\Microsoft SQL Server\140 ---
-VerSpecificRootDir                        
-------------------                        
-C:\Program Files\Microsoft SQL Server\130\
-c:\Program Files\Microsoft SQL Server\140\
-
+SELECT
+    subsystem_id,
+    subsystem,
+    subsystem_dll,
+    agent_exe,
+    CASE
+        WHEN subsystem_dll LIKE '%130%'
+          OR agent_exe LIKE '%130%'
+          OR subsystem_dll LIKE '%MSSQL13%'
+          OR agent_exe LIKE '%MSSQL13%'
+            THEN 'SQL 2016 PATH'
+        WHEN subsystem_dll LIKE '%140%'
+          OR agent_exe LIKE '%140%'
+          OR subsystem_dll LIKE '%MSSQL14%'
+          OR agent_exe LIKE '%MSSQL14%'
+            THEN 'SQL 2017 PATH'
+        ELSE 'INTERNAL / SHARED / NO EXPLICIT VERSION'
+    END AS ComponentVersion
+FROM dbo.syssubsystems
+ORDER BY subsystem_id;
 
 
 
 SELECT
-    @@VERSION AS FullVersion,
-    SERVERPROPERTY('ProductVersion') AS ProductVersion,
-    SERVERPROPERTY('ProductLevel') AS ProductLevel,
-    SERVERPROPERTY('ProductUpdateLevel') AS ProductUpdateLevel,
-    SERVERPROPERTY('ProductUpdateReference') AS ProductUpdateReference;
-
-FullVersion	ProductVersion	ProductLevel	ProductUpdateLevel	ProductUpdateReference
-Microsoft SQL Server 2017 (RTM-CU31-GDR) (KB5136062) - 14.0.3580.5 (X64)   Dec  2 2026 22:49:11   Copyright (C) 2017 Microsoft Corporation  Standard Edition (64-bit) on Windows Server 2019 Standard 10.0 <X64> (Build 17763: ) (Hypervisor) 	14.0.3580.5	RTM	CU31	KB5136062
-
-    EXEC master.dbo.xp_readerrorlog 0, 1, N'Agent';
-
-    LogDate	ProcessInfo	Text
-2026-12-23 13:02:10.920	spid52	Using 'xpstar.dll' version '2017.140.3580' to execute extended stored procedure 'xp_sqlagent_notify'. This is an informational message only; no user action is required.
-2026-12-23 13:02:11.230	spid52	Configuration option 'Agent XPs' changed from 1 to 0. Run the RECONFIGURE statement to install.
-2026-12-23 13:06:07.370	spid64	Configuration option 'Agent XPs' changed from 0 to 1. Run the RECONFIGURE statement to install.
-2026-12-23 13:06:07.590	spid64	Configuration option 'Agent XPs' changed from 1 to 0. Run the RECONFIGURE statement to install.
-2026-12-23 13:09:44.900	spid52	Configuration option 'Agent XPs' changed from 0 to 1. Run the RECONFIGURE statement to install.
-2026-12-23 13:09:45.080	spid52	Configuration option 'Agent XPs' changed from 1 to 0. Run the RECONFIGURE statement to install.
-2026-12-23 13:15:05.150	spid52	Configuration option 'Agent XPs' changed from 0 to 1. Run the RECONFIGURE statement to install.
-2026-12-23 13:15:05.370	spid52	Configuration option 'Agent XPs' changed from 1 to 0. Run the RECONFIGURE statement to install.
-2026-12-23 13:15:22.370	spid52	Configuration option 'Agent XPs' changed from 0 to 1. Run the RECONFIGURE statement to install.
-2026-12-23 13:15:22.580	spid52	Configuration option 'Agent XPs' changed from 1 to 0. Run the RECONFIGURE statement to install.
+    registry_key,
+    value_name,
+    value_data
+FROM sys.dm_server_registry
+WHERE registry_key LIKE '%MSSQL14.MSSQLSERVER%'
+   OR registry_key LIKE '%SQLServerAgent%'
+ORDER BY registry_key, value_name;
