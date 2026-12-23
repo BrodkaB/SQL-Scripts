@@ -11,3 +11,12 @@ SELECT
     Get-ItemProperty `
 'HKLM:\SOFTWARE\Microsoft\Microsoft SQL Server\Instance Names\SQL' |
 Format-List *
+
+
+
+MSSQLSERVER  : MSSQL14.MSSQLSERVER
+PSPath       : Microsoft.PowerShell.Core\Registry::HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Microsoft SQL Server\Instance Names\SQL
+PSParentPath : Microsoft.PowerShell.Core\Registry::HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Microsoft SQL Server\Instance Names
+PSChildName  : SQL
+PSDrive      : HKLM
+PSProvider   : Microsoft.PowerShell.Core\Registry
