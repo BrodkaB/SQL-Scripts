@@ -1,64 +1,27 @@
-DECLARE @VersionRoot130 NVARCHAR(512),
-        @VersionRoot140 NVARCHAR(512);
+$paths = @(
+    "HKLM:\SOFTWARE\Microsoft\Microsoft SQL Server\130",
+    "HKLM:\SOFTWARE\Microsoft\Microsoft SQL Server\140"
+)
 
-EXEC master.dbo.xp_regread
-    N'HKEY_LOCAL_MACHINE',
-    N'SOFTWARE\Microsoft\Microsoft Sql Server\130',
-    N'VerSpecificRootDir',
-    @VersionRoot130 OUTPUT;
+foreach ($path in $paths) {
+    Write-Host "`n--- $path ---" -ForegroundColor Cyan
 
-EXEC master.dbo.xp_regread
-    N'HKEY_LOCAL_MACHINE',
-    N'SOFTWARE\Microsoft\Microsoft Sql Server\140',
-    N'VerSpecificRootDir',
-    @VersionRoot140 OUTPUT;
+    if (Test-Path $path) {
+        Get-ItemProperty $path |
+            Select-Object VerSpecificRootDir
+    }
+    else {
+        Write-Host "KEY NOT FOUND" -ForegroundColor Red
+    }
+}
+
 
 SELECT
-    @VersionRoot130 AS SQL2016_VerSpecificRootDir,
-    @VersionRoot140 AS SQL2017_VerSpecificRootDir;
-
-    SQL2016_VerSpecificRootDir
-C:\Program Files\Microsoft SQL Server\130\
-SQL2016_VerSpecificRootDir
-C:\Program Files\Microsoft SQL Server\130\
+    @@VERSION AS FullVersion,
+    SERVERPROPERTY('ProductVersion') AS ProductVersion,
+    SERVERPROPERTY('ProductLevel') AS ProductLevel,
+    SERVERPROPERTY('ProductUpdateLevel') AS ProductUpdateLevel,
+    SERVERPROPERTY('ProductUpdateReference') AS ProductUpdateReference;
 
 
-    $paths = @(
-    "C:\Program Files\Microsoft SQL Server\130",
-    "C:\Program Files\Microsoft SQL Server\140",
-    "C:\Program Files\Microsoft SQL Server\140\COM",
-    "C:\Program Files\Microsoft SQL Server\140\DTS\Binn"
-)
-
-foreach ($path in $paths) {
-    [PSCustomObject]@{
-        Path   = $path
-        Exists = Test-Path $path
-    }
-}
-
-
-PS C:\Users\brodkabj>     $paths = @(
-    "C:\Program Files\Microsoft SQL Server\130",
-    "C:\Program Files\Microsoft SQL Server\140",
-    "C:\Program Files\Microsoft SQL Server\140\COM",
-    "C:\Program Files\Microsoft SQL Server\140\DTS\Binn"
-)
-
-foreach ($path in $paths) {
-    [PSCustomObject]@{
-        Path   = $path
-        Exists = Test-Path $path
-    }
-}
-
-Path                                               Exists
-----                                               ------
-C:\Program Files\Microsoft SQL Server\130            True
-C:\Program Files\Microsoft SQL Server\140            True
-C:\Program Files\Microsoft SQL Server\140\COM        True
-C:\Program Files\Microsoft SQL Server\140\DTS\Binn   True
-
-
-
-PS C:\Users\brodkabj> 
+    EXEC master.dbo.xp_readerrorlog 0, 1, N'Agent';
