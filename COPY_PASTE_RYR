@@ -17,6 +17,11 @@ SELECT
     @VersionRoot130 AS SQL2016_VerSpecificRootDir,
     @VersionRoot140 AS SQL2017_VerSpecificRootDir;
 
+    SQL2016_VerSpecificRootDir
+C:\Program Files\Microsoft SQL Server\130\
+SQL2016_VerSpecificRootDir
+C:\Program Files\Microsoft SQL Server\130\
+
 
     $paths = @(
     "C:\Program Files\Microsoft SQL Server\130",
@@ -31,3 +36,29 @@ foreach ($path in $paths) {
         Exists = Test-Path $path
     }
 }
+
+
+PS C:\Users\brodkabj>     $paths = @(
+    "C:\Program Files\Microsoft SQL Server\130",
+    "C:\Program Files\Microsoft SQL Server\140",
+    "C:\Program Files\Microsoft SQL Server\140\COM",
+    "C:\Program Files\Microsoft SQL Server\140\DTS\Binn"
+)
+
+foreach ($path in $paths) {
+    [PSCustomObject]@{
+        Path   = $path
+        Exists = Test-Path $path
+    }
+}
+
+Path                                               Exists
+----                                               ------
+C:\Program Files\Microsoft SQL Server\130            True
+C:\Program Files\Microsoft SQL Server\140            True
+C:\Program Files\Microsoft SQL Server\140\COM        True
+C:\Program Files\Microsoft SQL Server\140\DTS\Binn   True
+
+
+
+PS C:\Users\brodkabj> 
