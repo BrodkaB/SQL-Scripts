@@ -1,15 +1,13 @@
-2026-12-23 13:15:22 - ? [000] Event Global\sqlserverRecComplete opened
-2026-12-23 13:15:22 - ? [100] Microsoft SQLServerAgent version 14.0.3580.5 (X64 unicode retail build) : Process ID 10780
-2026-12-23 13:15:22 - ? [495] The SQL Server Agent startup service account is RYANAIR_CHO\cholqs01.
-2026-12-23 13:15:22 - ? [393] Waiting for SQL Server to recover database 'msdb'...
-2026-12-23 13:15:22 - ? [000] Configuration option 'Agent XPs' changed from 0 to 1. Run the RECONFIGURE statement to install. [SQLSTATE 01000] (Message 15457)
-2026-12-23 13:15:22 - ? [101] SQL Server CHODWETL01 version 14.00.3580 (0 connection limit)
-2026-12-23 13:15:22 - ? [102] SQL Server ODBC driver version 14.00.3580
-2026-12-23 13:15:22 - ? [103] NetLib being used by driver is DBNETLIB; Local host server is CHODWETL01
-2026-12-23 13:15:22 - ? [310] 16 processor(s) and 65536 MB RAM detected
-2026-12-23 13:15:22 - ? [339] Local computer is CHODWETL01 running Windows Server 2019 Standard 10.0 (17763)
-2026-12-23 13:15:22 - ! [449] Failed to enumerate subsystems (reason: RegQueryValueEx() returned error 2, 'The system cannot find the file specified.' [SQLSTATE 01000] (Message 22001))
-2026-12-23 13:15:22 - ? [432] There are 0 subsystems in the subsystems cache
-2026-12-23 13:15:22 - ! [000] Failed to load any subsystems. Check errorlog for details.
-2026-12-23 13:15:22 - ? [000] Configuration option 'Agent XPs' changed from 1 to 0. Run the RECONFIGURE statement to install. [SQLSTATE 01000] (Message 15457)
-2026-12-23 13:15:22 - ? [098] SQLServerAgent terminated (normally)
+SELECT
+    @@SERVERNAME AS ServerName,
+    @@VERSION AS FullVersion,
+    SERVERPROPERTY('ProductVersion') AS ProductVersion,
+    SERVERPROPERTY('ProductMajorVersion') AS ProductMajorVersion,
+    SERVERPROPERTY('InstanceName') AS InstanceName,
+    SERVERPROPERTY('InstanceID') AS InstanceID,
+    SERVERPROPERTY('ErrorLogFileName') AS ErrorLogFile;
+
+
+    Get-ItemProperty `
+'HKLM:\SOFTWARE\Microsoft\Microsoft SQL Server\Instance Names\SQL' |
+Format-List *
