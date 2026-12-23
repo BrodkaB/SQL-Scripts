@@ -1,1 +1,6 @@
-Get-OdbcDriver | Select-Object Name, Platform, Attribute | Format-Table -AutoSize
+(Get-Item "C:\Windows\System32\msodbcsql18.dll").VersionInfo |
+Select-Object FileVersion, ProductVersion
+
+
+(Get-Item "C:\Windows\System32\msodbcsql17.dll").VersionInfo |
+Select-Object FileVersion, ProductVersion
